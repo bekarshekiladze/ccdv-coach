@@ -32,6 +32,8 @@ const CoachPage = () => {
   const [thinkingText, setThinkingText] = useState(""); // the thinking summary so far
   const [toolCalls, setToolCalls] = useState<ToolCall[]>([]); // filled by tool_use / tool_result
   const [stopped, setStopped] = useState(false); // true after Stop
+  const [context, setContext] = useState<number[]>([]); // tokens sent, one entry per turn
+  const [route, setRoute] = useState<string | null>(null); // which handler took the message
   const abortRef = useRef<AbortController | null>(null); // lets Stop cancel the running fetch
 
   async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
@@ -43,6 +45,8 @@ const CoachPage = () => {
     setThinkingText("");
     setToolCalls([]);
     setStopped(false);
+    setContext([]);
+    setRoute(null);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -120,6 +124,11 @@ const CoachPage = () => {
           call.id === id ? { ...call, output, is_error } : call,
         ),
       );
+    } else if (event === "route") {
+      setRoute((data as { route: string }).route);
+    } else if (event === "context") {
+      const { tokens } = data as { tokens: number };
+      setContext((prev) => [...prev, tokens]);
     } else if (event === "done") {
       setInfo(data as DoneInfo);
     } else if (event === "error") {
@@ -206,10 +215,15 @@ const CoachPage = () => {
       {error && <p className="text-red-600">{error}</p>}
       {info && (
         <dl className="gap-x-4 grid grid-cols-2 p-3 border rounded font-mono text-sm">
+          <dt>route</dt> <dd>{route ?? "?"}</dd>
           <dt>model</dt> <dd>{info.model}</dd>
           <dt>prompt_version</dt> <dd>{info.prompt_version}</dd>
           <dt>stop_reason</dt> <dd>{info.stop_reason}</dd>
           <dt>turns</dt> <dd>{info.turns}</dd>
+          <dt>context</dt>
+          <dd>
+            {context.map((n) => n.toLocaleString("en-US")).join(" → ")} tokens
+          </dd>
           <dt>input tokens</dt> <dd>{info.usage.input_tokens}</dd>
           <dt>output tokens</dt>
           <dd>{info.usage.output_tokens}</dd>

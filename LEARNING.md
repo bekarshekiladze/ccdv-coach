@@ -100,3 +100,35 @@ Decision rules ("use X when…, not Y") from each day of this run. Scenario ques
 - Rule: check `signal.aborted` before `instanceof APIError` in a catch. `APIUserAbortError` extends `APIError`, so an abort would otherwise be handled as an API error.
 - Rule: generate a tool's `input_schema` from its Zod schema (`z.toJSONSchema`, then delete `$schema`), not by hand, so the two can't drift.
   seen: zod 4, 2026-11-12, local check (no API call): the generated schemas matched the hand-written 2a–2b ones exactly.
+
+## Day 4: Context engineering and agent construction
+
+### Context management (Lab 8a–8d)
+
+- Rule: measure context with `client.messages.countTokens(...)` before a call (same params as `create`, minus `max_tokens`; no model run), not by guessing. Tool results are what make it grow.
+  seen: claude-haiku-5-5, 2026-11-18, 8a, 10 questions on one history: 17 calls, final context 6,328 tokens, billed input 52,278; the biggest jumps were tool results (October list +1,056).
+- Rule: judge a context strategy by billed input over the whole session, not by the final context size. Every call resends the history, so billed input is the sum of every call's context.
+  seen: claude-haiku-5-5, 2026-11-18, `--prune --compact`: final context −52% (6,328 → 3,067) but billed input only −16% (52,278 → 43,929).
+- Rule: prune old tool results by replacing their content with a placeholder, not by deleting the block. The `tool_use_id` must stay paired, or it's a 400. Prune a copy you send; keep the full history.
+  seen: claude-haiku-5-5, 2026-11-18, 8b `keepLast = 3`: final context 6,214 → 4,656, billed input 52,170 → 44,660; some calls showed negative jumps.
+- Rule: use compaction when a session must keep going past a budget, and expect it to lose details and to cost a summary call each time. What the summary drops is gone for good.
+  seen: claude-haiku-5-5, 2026-11-18, `--prune --compact`, budget 3,000: 4 compactions; Q8 had to search "exam" again because no summary kept the exam date.
+- Rule: isolate a big sub-task in a fresh `messages` array and return only its final answer, when the sub-task doesn't need the conversation. Its tool results never enter the main context, but it can't see earlier turns.
+  seen: claude-haiku-5-5, 2026-11-18, 8d `--isolate` on the October analysis: sub-task peaked at 1,691 tokens vs 4,459 in the main context; the isolated answer missed the 11-06 note the main run knew.
+- Rule: with thinking on (Haiku 5.5), keep the history append-only. Don't prune or compact, because an edited prefix invalidates the thinking blocks (a 400).
+
+### Workflow vs agent (Lab 7a–7b)
+
+- Rule: use a workflow (classify, then a fixed handler) when the steps are known in advance, and an agent loop when they aren't. The workflow is cheaper, faster and testable (the route is an enum you can assert).
+  seen: claude-haiku-5-5, 2026-11-18, 8 inputs: workflow 1 wrong, 13 calls, 4,385 input tokens, 17.3 s; agent 2 wrong, 14 calls, 10,283 input tokens, 25.1 s.
+- Rule: send mixed or unclear requests to the agent, not to a fixed route. A router picks exactly one handler, so "save this and tell me…" can't be right in a workflow.
+  seen: claude-haiku-5-5, 2026-11-18, "Note that MCP transports… and tell me what I wrote about MCP": the workflow only answered (route question); the agent also skipped `save_note`.
+- Rule: phrase a question so it's clearly about the user's data when a tool should answer it. Claude may treat "what are the X options?" as a question about itself and skip the tool.
+  seen: claude-haiku-5-5, 2026-11-18, "Where do tool_result blocks have to go?" (Lab 8, every run) and "the tool_choice options" (Lab 7b): no search, answered as a question about Claude's own API.
+- Rule: check a tool's `input_schema` nesting by eye or by test. `required`, `additionalProperties` and `strict` placed inside `properties` still type-check, and the API accepts them, but strict mode is silently off.
+  seen: 2026-11-18, Lab 7b `search_notes`: tsc and lint passed with the misplaced fields.
+
+### Context and routing in the app
+
+- Rule: in an async-generator agent, report context size as an event before each call, not only in the final usage. The Inspector can then show the growth turn by turn.
+- Rule: let a cheap classify call (native JSON, thinking off) take the predictable messages with plain code, and hand only the open-ended ones to the agent loop.

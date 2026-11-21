@@ -71,11 +71,11 @@ Course 2: Context Engineering, Agent Construction (~45 min)
 - [x] **45 min · Read:** Context Engineering → Agent Construction
 - [x] **45 min · Lab, Steps 8a–8d:** `labs/08-context/8a-8d-context.ts`: measure tokens, prune, compact, isolate (seed about 30 realistic notes)
 - [x] **25 min · Lab, Steps 7a–7b:** `labs/07-agents/7a-7b-workflow.ts`, the same task as a workflow and as an agent
-- [ ] **45 min · App, context and routing:**
+- [x] **45 min · App, context and routing:**
   - `src/core/context/`: count tokens before each call, and prune old tool results. **Inspector:** the context size.
   - `src/core/agent/router.ts`: classify each message (note / question / quiz / other). Fixed handlers take the predictable requests, the agent the open-ended ones. **Inspector:** the route taken.
-  - Practice: a spaced-repetition review of saved cards. Plain code, no Claude: a workflow decision.
-- [ ] **10 min · Predict & break:** quality and tokens with no management vs pruning vs pruning + compaction
+  - Practice: a spaced-repetition review of saved cards. Plain code, no Claude: a workflow decision. **Moved to `docs/BACKLOG.md`** (no saved cards yet).
+- [x] **10 min · Predict & break:** quality and tokens with no management vs pruning vs pruning + compaction
 - [ ] **5 min · Check**
 
 ## Day 5: Agent memory, Agent SDK and the debug task

@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { AppTool, Risk, ToolContext } from "../tools/types";
+import { pruneOldToolResults } from "../context/prune";
 
 type Usage = {
   input_tokens: number;
@@ -61,13 +62,31 @@ export async function* runAgent(
     thinking_tokens: 0,
   };
 
+  const definitions = tools.map((t) => t.definition);
+  // With thinking on, earlier turns must stay exactly as sent: Haiku 5.5 binds each thinking
+  // block to everything before it, so a pruned history would come back as a 400.
+  const canPrune = params.thinking?.type === "disabled";
+
   for (let turn = 1; turn <= maxTurns; turn++) {
-    const definitions = tools.map((t) => t.definition);
-    // With thinking on, earlier turns must stay exactly as sent: Haiku 5.5 binds each thinking
-    // block to everything before it, so a pruned history would come back as a 400
+    // Send a pruned copy; `messages` itself keeps every result.
+    const sent = canPrune ? pruneOldToolResults(messages) : messages;
+
+    // Count first: the same request without running the model (one extra round trip).
+    const { input_tokens } = await client.messages.countTokens(
+      {
+        model,
+        system: params.system,
+        thinking: params.thinking,
+        output_config: params.output_config,
+        tools: definitions,
+        messages: sent,
+      },
+      { signal },
+    );
+    yield { type: "context", turn, tokens: input_tokens };
 
     const stream = client.messages.stream(
-      { ...params, model, tools: tools.map((t) => t.definition), messages },
+      { ...params, model, tools: definitions, messages: sent },
       { signal },
     );
 

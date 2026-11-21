@@ -56,15 +56,16 @@ Restarted from Day 1 on 2026-11-05. The first run (Days 1–5, scripts only) is 
 - Windows: a Node `Assertion failed … UV_HANDLE_CLOSING` message after a crash is harmless.
 
 ## Progress
-_Last updated 2026-11-16. Update at the end of every day._
+_Last updated 2026-11-21. Update at the end of every day._
 
 | Day | State |
 |---|---|
 | 0 | done: Next.js starter, SDK + zod + dotenv + tsx, `labs/package.json`, docs |
 | 1 | done (merged): Foundations, Step 1a–1d + extras, the first streaming chat (`/coach` over SSE, Inspector: model, stop_reason, tokens) |
 | 2 | done (merged): Labs 3a/3b (prompt-only vs native JSON + Zod, `extra-repeats.ts` 10× harness with `--native`), Lab 10 thinking (off/low/high effort), App: `core/schemas/flashcard.ts`, versioned prompts (`prompts/v1/coach.md`, `deck.md`) + loader, `/practice` v0 (native JSON, stop/parse/Zod checks), coach thinking toggle (adaptive + summarized, effort high; Inspector: prompt version, thinking mode and tokens). Quiz weak spots: HTTP status vs content checks, `import type` and `server-only` |
-| 3 | done: Lab 2a–2b (two strict tools, agentic loop with a turn cap, parallel vs `disable_parallel_tool_use`), Lab 3c (forced tool + `strict`), App: notes store (`data/notes/<user>.json`, gitignored), `save_note`/`search_notes` (Zod-generated schemas, risk levels), `core/agent/loop.ts` (streaming async generator of events), coach tool cards + Stop + Inspector tool calls/turns, `/notes` v0. Predict & break 8a (forced `tool_choice` in the loop) not confirmed. Quiz weak spots: where the assistant turn is pushed (after `finalMessage()`), the `tool_result` placement rule |
-| 4 | next: Context engineering and agent construction, Steps 8a–8d + 7a–7b (`docs/AGENDA.md`) |
-| 5–13 | not started |
+| 3 | done (merged): Lab 2a–2b (two strict tools, agentic loop with a turn cap, parallel vs `disable_parallel_tool_use`), Lab 3c (forced tool + `strict`), App: notes store (`data/notes/<user>.json`, gitignored), `save_note`/`search_notes` (Zod-generated schemas, risk levels), `core/agent/loop.ts` (streaming async generator of events), coach tool cards + Stop + Inspector tool calls/turns, `/notes` v0. Predict & break 8a (forced `tool_choice` in the loop) not confirmed. Quiz weak spots: where the assistant turn is pushed (after `finalMessage()`), the `tool_result` placement rule |
+| 4 | done: Lab 8a–8d (`countTokens` before every call, prune with `keepLast = 3`, compact past a budget, isolate a sub-task; flags `--prune --compact --isolate`, 31 sample notes in `labs/data/notes.json`), Lab 7a–7b (classify-then-route workflow vs agent loop on 8 inputs), App: `core/context/prune.ts`, a `context` event per turn (Inspector: context size; no pruning with thinking on), `core/agent/router.ts` (note / question / quiz / other, mixed → agent; Inspector: route). Spaced-repetition practice moved to `docs/BACKLOG.md`. Check quiz not done yet |
+| 5 | next: Agent memory, Agent SDK and the debug task, Step 8e + 7c–7d (`docs/AGENDA.md`) |
+| 6–13 | not started |
 
 - **Exam date:** not recorded yet.

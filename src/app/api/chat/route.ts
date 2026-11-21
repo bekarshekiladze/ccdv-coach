@@ -1,4 +1,4 @@
-import { APIError, client, loadPrompt, MODEL, runCoachAgent } from "@/server";
+import { APIError, loadPrompt, runCoach } from "@/server";
 
 // - Return: new Response(stream, { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } }).
 // - Imports come from @/server, never straight from core.
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
       // claude streams call
       try {
-        const agent = runCoachAgent({
+        const agent = runCoach({
           params: {
             system: prompt.text,
             max_tokens: isThinkingEnabled ? 8000 : 2048,
