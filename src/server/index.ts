@@ -1,6 +1,7 @@
 import "server-only";
 import { join } from "node:path";
-import { type AgentRequest, runAgent } from "@/core/agent/loop";
+import { type AgentDeps, type AgentRequest, runAgent } from "@/core/agent/loop";
+import { runRouted } from "@/core/agent/router";
 import { MODEL, client } from "@/core/llm/client";
 import { createFileNotesStore } from "@/core/study/notes";
 import { noteTools } from "@/core/tools/note-tools";
@@ -19,14 +20,17 @@ export const notesStore = createFileNotesStore(
   join(process.cwd(), "data", "notes"),
 );
 
-// The coach's agent with its tools and stores wired in. Routes call this, not runAgent.
+// The coach's tools and stores, wired in once and shared by both entry points below.
+const coachDeps: AgentDeps = {
+  client,
+  model: MODEL,
+  tools: noteTools,
+  ctx: { userId: DEFAULT_USER, notes: notesStore },
+};
+
+// The agent alone, skipping the router. Routes call these, not runAgent.
 export const runCoachAgent = (request: AgentRequest) =>
-  runAgent(
-    {
-      client,
-      model: MODEL,
-      tools: noteTools,
-      ctx: { userId: DEFAULT_USER, notes: notesStore },
-    },
-    request,
-  );
+  runAgent(coachDeps, request);
+
+// The coach's front door: classify first, then a fixed handler or the agent.
+export const runCoach = (request: AgentRequest) => runRouted(coachDeps, request);
