@@ -76,7 +76,7 @@ Course 2: Context Engineering, Agent Construction (~45 min)
   - `src/core/agent/router.ts`: classify each message (note / question / quiz / other). Fixed handlers take the predictable requests, the agent the open-ended ones. **Inspector:** the route taken.
   - Practice: a spaced-repetition review of saved cards. Plain code, no Claude: a workflow decision. **Moved to `docs/BACKLOG.md`** (no saved cards yet).
 - [x] **10 min · Predict & break:** quality and tokens with no management vs pruning vs pruning + compaction
-- [ ] **5 min · Check**
+- [x] **5 min · Check**
 
 ## Day 5: Agent memory, Agent SDK and the debug task
 Course 2: Agent Memory, Cumulative Debug Task (~40 min)
@@ -91,7 +91,7 @@ Course 2: Agent Memory, Cumulative Debug Task (~40 min)
   - Settings page (`/settings`): the memory viewer (edit, forget)
   - a `delete_note` tool marked destructive → an approval card in Coach. Approve or Deny resumes the loop.
 - [ ] **25 min · Course task:** the Cumulative Debug Task (identify each bug, write the corrected version)
-- [ ] **5 min · Check**
+- [x] **5 min · Check**
 
 ## Day 6: Images, PDFs and batch
 Course 2: Multimodal and Batch Ingestion, Wrap-up (~40 min, incl. the course quiz)
@@ -113,7 +113,7 @@ Course 3: Permission Modes & Human Gates, Durable Project Context, Packaging Wor
 - [ ] **15 min · Build:** a `.claude/rules/` file (e.g. the app conventions) and a small project subagent (a test runner)
 - [ ] **15 min · Build:** a Skill ("weekly review") with a custom command
 - [ ] **30 min · App (optional):** the Today page (`/today`): the day's plan from a typed schedule, due cards, links to the lessons
-- [ ] **5 min · Check**
+- [x] **5 min · Check**
 
 ## Day 8: MCP and enterprise integration
 Course 3: MCP Servers, Enterprise Integration, Cumulative Integration Task, Key Takeaways (~70 min)
@@ -152,7 +152,7 @@ Course 4: Failure Handling & Model Selection, Cost & Orchestration (~80 min). A 
   - cache breakpoints in `src/core/context/` (stable prefix first, per-user memory after it). **Inspector:** cache reads and cost. Insights → Cost.
   - `src/core/llm/models.ts`: a model per task; retries, timeouts and a fallback in `src/core/llm/`
   - Drills: a dev-only switch that injects one fault
-- [ ] **5 min · Check**
+- [x] **5 min · Check**
 
 ## Day 11: Security and production hardening
 Course 4: Security, Cumulative Task, Key Takeaways (~50 min)
@@ -174,7 +174,7 @@ Course 5: Module Introduction, Packaging for Reuse, Contributing Back, Requireme
 - [ ] **25 min · Build, Step 11a:** `docs/REQUIREMENTS.md` for Study Coach (functional, infrastructure, lifecycle)
 - [ ] **35 min · Build, Step 11b:** `src/core/index.ts` as the public API. A README a stranger can follow in 10 minutes, with your assumptions, a sample trace, and a license check of the dependencies.
 - [ ] **30 min · App:** README screenshots, `.env.example`, and `npm run evals` documented
-- [ ] **5 min · Check**
+- [x] **5 min · Check**
 
 ## Day 13: Deployment, platforms and trust boundaries
 Course 5: Deployment & Versioning, Comparing Platforms, Trust Boundaries, Cumulative Task, Key Takeaways (~75 min)
